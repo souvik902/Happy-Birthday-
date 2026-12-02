@@ -592,7 +592,19 @@ for(let i=0;i<5;i++){const c=document.createElement('button');c.className='cd';c
   c.onclick=()=>{if(c.classList.contains('out'))return;c.classList.add('out');if(!--lit){$('#cm').hidden=true;$('#cakeBirthdayMessage').hidden=false;confetti()}};$('#cs').append(c)}
 /* birthday surprise video */
 const catVideo=$('#catVideo'),catHeartPlay=$('#catHeartPlay'),catVideoHint=$('#catVideoHint'),catScene=$('.cat-scene');
+let keepBirthdayMusicWithVideo=false,musicResumePending=false;
+function resumeBirthdayMusicWithVideo(){
+  if(!keepBirthdayMusicWithVideo||catVideo.paused||!bgm.paused||musicResumePending)return;
+  musicResumePending=true;
+  bgm.play().then(()=>{introMusicStarted=true;musicStart.hidden=true}).catch(()=>{
+    introMusicStarted=false;keepBirthdayMusicWithVideo=false;musicStart.hidden=false;
+  }).finally(()=>{musicResumePending=false});
+}
+bgm.addEventListener('pause',resumeBirthdayMusicWithVideo);
+catVideo.addEventListener('playing',resumeBirthdayMusicWithVideo);
 catHeartPlay.onclick=async()=>{
+  keepBirthdayMusicWithVideo=introMusicStarted&&!bgm.paused;
+  catVideo.muted=true;
   catScene.classList.add('video-open');
   catVideo.hidden=false;
   catVideoHint.textContent='Your love moment is playing!';
